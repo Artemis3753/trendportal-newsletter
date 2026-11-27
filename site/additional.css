@@ -1588,3 +1588,9 @@ body:has(.tp-fmt-black) { overflow-x: clip; }
   .tp-fmt-black figure.wp-block-image + h2 { margin-top: 20px !important; }
 }
 /* cardnews order 1348 end */
+
+/* cardnews order 1992 start */
+.tp-fmt-tea-bright .wp-block-image img[src*="-clean"] {
+  filter: brightness(2.4) saturate(1.35);
+}
+/* cardnews order 1992 end */
