@@ -34,60 +34,6 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 @media (prefers-reduced-motion: reduce) {
   .wp-site-blocks > header.wp-block-template-part { transition: none; }
 }
-/* ---------- Ticker (V1 black) ---------- */
-.wp-site-blocks > .wp-block-template-part:has(.tp-ticker) { margin-block-start: 0 !important; }
-.tp-ticker { overflow: hidden; background: #111 !important; border-bottom: 0 !important; padding: 0.7rem 0; margin: 0 !important; }
-.tp-ticker-track { gap: 0 !important; width: max-content; animation: tp-mq 40s linear infinite; }
-.tp-ticker-set { margin: 0 !important; }
-.tp-ticker .wp-block-post-template { gap: 0 !important; margin: 0; padding: 0; }
-.tp-ticker .wp-block-post-template > li { animation: none !important; display: flex; align-items: center; }
-.tp-ticker .wp-block-post-template > li::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2rem; border-radius: 50%; background: #fff !important; }
-.tp-ticker .wp-block-post-title { margin: 0; font-size: 1rem !important; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; white-space: nowrap; }
-.tp-ticker .wp-block-post-title a { color: #fff !important; text-decoration: none; }
-.tp-ticker .wp-block-post-title a:hover { text-decoration: underline; }
-.tp-ticker:hover .tp-ticker-track,
-.tp-ticker:focus-within .tp-ticker-track { animation-play-state: paused; }
-@keyframes tp-mq { to { transform: translateX(-50%); } }
-@media (max-width: 781px) {
-  .tp-ticker .wp-block-post-title { font-size: 0.875rem !important; }
-  .tp-ticker .wp-block-post-template > li::after { margin: 0 1.25rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tp-ticker-track { animation: none; }
-  .tp-ticker { overflow-x: auto; }
-}
-/* Ticker hidden until there are enough posts. TP Card Tone also stops printing its HTML (TP_CT_TICKER_ON);
-   to bring it back, set that to true and delete this rule */
-.tp-ticker { display: none !important; }
-
-/* ---------- Home intro (P1): black grain band ---------- */
-.wp-site-blocks > .tp-intro { margin-block-start: 0 !important; }
-.tp-intro { position: relative; overflow: hidden; background: #111; padding-top: 40px; padding-bottom: 36px; }
-.tp-intro::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='tpn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23tpn)'/%3E%3C/svg%3E");
-  opacity: 0.35;
-  pointer-events: none;
-}
-.tp-intro > * { position: relative; z-index: 1; }
-.tp-intro .tp-intro-title { margin: 0; font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem); line-height: 1.3; font-weight: 800; letter-spacing: -0.03em; color: #fff; word-break: keep-all; }
-.tp-intro .tp-intro-desc { margin: 10px 0 0; font-size: 0.875rem; line-height: 1.55; color: #a8a8a8; word-break: keep-all; text-wrap: balance; }
-@media (min-width: 782px) {
-  .tp-intro .tp-intro-desc { font-size: 1rem; }
-}
-/* Keyword flow: slow marquee under a thin rule, decoration only.
-   Words are repeated in the template so one set is wider than the 1000px column. */
-.tp-intro .tp-intro-tags { margin: 28px 0 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.28); overflow: hidden; }
-.tp-intro-tags-track { display: flex; width: max-content; animation: tp-mq 120s linear infinite; }
-.tp-intro .tp-intro-tags-set { display: flex; gap: 24px; margin: 0; padding-right: 24px; }
-.tp-intro-tags-set span { font-size: 0.8125rem; font-weight: 800; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; color: #fff; }
-.tp-intro-tags-set span:nth-child(even) { color: #8a8a8a; }
-@media (prefers-reduced-motion: reduce) {
-  .tp-intro-tags-track { animation: none; }
-}
-
 /* ---------- List top: search + category chips ---------- */
 .tp-search .wp-block-search__inside-wrapper { border: 1px solid #111; border-radius: 0; padding: 0; }
 .tp-search .wp-block-search__input { border: none; padding: 0.75rem 1rem; font-size: 1rem; }
@@ -246,150 +192,10 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .wp-block-post-template.is-layout-grid .wp-block-post-date { font-size: 0.6875rem !important; }
 }
 
-/* ---------- Home: series sections (weekly, tp1000) ---------- */
-/* The weekly titles all start "이번 주 일어난 마케팅 이슈 총정리 (…)", so TP Card Tone splits them:
-   the week in bold (.tp-sr-week, NEW on the latest) and the shared name in grey (.tp-sr-name). Titles without "(…)" stay as they are */
-.tp-series-head { align-items: flex-end !important; }
-.tp-series-head h2 { margin: 0; }
-.tp-series-more { margin: 0 0 0.5rem; }
-.tp-series-more a { color: #111; font-size: 0.875rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-/* The one-line description under each series heading is hidden (10/13): the heading and the cards say enough */
-.tp-series .tp-series-desc { display: none; }
-.tp-series .wp-block-query { margin-top: 16px; }
-.tp-series .wp-block-post-template { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--wp--preset--spacing--50); margin: 0; padding: 0; list-style: none; }
-.tp-series .wp-block-post-template > li { margin: 0 !important; animation: none !important; }
-.tp-series .wp-block-post-featured-image { margin: 0 0 12px; border-radius: 12px; }
-.tp-series .wp-block-post-title { margin: 0; font-size: 1.25rem !important; font-weight: 800; line-height: 1.4; text-wrap: balance; }
-.tp-series .wp-block-post-title a { color: #111; text-decoration: none; }
-.tp-series .tp-sr-week { display: block; }
-.tp-series .tp-sr-name { display: block; margin-top: 2px; font-size: 0.8125rem; font-weight: 400; line-height: 1.45; color: #888; }
-.tp-series .tp-sr-new { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: #fff1a8; color: #111; font-size: 11px; font-weight: 800; line-height: 1.5; vertical-align: 3px; }
-.tp-series .tp-series-empty { margin: 0; font-size: 0.9375rem; color: #757575; }
-/* Phones (10/13, mockup 3): the latest as a big square photo, the rest as slim rows with a small photo */
-@media (max-width: 781px) {
-  .tp-series .wp-block-post-template { grid-template-columns: 1fr; gap: 0; }
-  .tp-series .wp-block-post-template > li { display: grid; grid-template-columns: 52px 1fr; gap: 0 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
-  .tp-series .wp-block-post-template > li > * { margin: 0 !important; }
-  .tp-series .wp-block-post-featured-image { border-radius: 8px; }
-  .tp-series .wp-block-post-featured-image img { aspect-ratio: 4 / 5 !important; object-fit: cover; }
-  .tp-series .wp-block-post-title { font-size: 0.9375rem !important; }
-  .tp-series .tp-sr-name { font-size: 0.75rem; }
-  .tp-series .wp-block-post-template > li:first-child { display: block; padding: 0 0 16px; }
-  .tp-series .wp-block-post-template > li:first-child .wp-block-post-featured-image { margin-bottom: 12px !important; border-radius: 14px; }
-  .tp-series .wp-block-post-template > li:first-child .wp-block-post-featured-image img { aspect-ratio: 1 !important; object-position: 50% 45%; }
-  .tp-series .wp-block-post-template > li:first-child .wp-block-post-title { font-size: 1.25rem !important; }
-  .tp-series .wp-block-post-template > li:first-child .tp-sr-name { font-size: 0.8125rem; }
-}
-
 /* ---------- Tag (series) archive: tag name as heading + description ---------- */
 .tp-tag-top h1 { margin: 0; }
 .tp-tag-top .tp-tag-desc { margin: 12px 0 0; font-size: 0.9375rem; color: #757575; }
 .tp-tag-top .tp-tag-desc p { margin: 0; }
-
-/* ---------- Home: latest reports ---------- */
-.tp-reports-head { align-items: flex-end !important; }
-.tp-reports-head h2 { margin: 0; }
-.tp-reports-cta { margin: 0 0 0.5rem; }
-.tp-reports-cta a { display: inline-block; padding: 0.45rem 1rem; background: #111; color: #fff !important; font-size: 0.875rem; font-weight: 700; text-decoration: none; }
-.tp-reports-cta a:hover { background: #333; }
-.tp-reports #kboard-default-latest { margin: 0; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
-.tp-reports #kboard-default-latest a { color: #111 !important; text-decoration: none; }
-.tp-reports .kboard-latest-empty-list-message { padding: 1rem 0; }
-/* TP KBoard Skin 1.3.0 (10/18): one notice row (mockup 1018-20 G1) above one report row (mockup 1018-21 H1).
-   The megaphone slot is as wide as the thumbnail, so the notice pill and the NEW pill line up */
-.tp-latest-notice { display: flex; align-items: center; margin-top: 12px; padding: 6px 12px 6px 0; border-radius: 4px; background: #f1f5ff; }
-.tp-latest-slot { flex: none; display: grid; place-items: center; width: 56px; height: 40px; margin-right: 0.75rem; }
-.tp-latest-slot img { display: block; width: 28px; height: 28px; }
-.tp-latest-notice-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 600; }
-.tp-latest-pill { flex: none; display: inline-block; margin-right: 6px; padding: 2px 6px; border-radius: 3px; color: #fff; font-size: 11px; font-weight: 800; line-height: 1.3; letter-spacing: 0.02em; vertical-align: 2px; }
-.tp-latest-pill.is-notice { background: #2f6bff; }
-.tp-latest-pill.is-new { background: #e8432e; }
-.tp-latest-report { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 0; border-bottom: 1px solid #e5e5e5; }
-.tp-latest-report:hover .tp-latest-title { text-decoration: underline; }
-.tp-latest-thumb { flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: 4px; background: #f4f4f4; }
-.tp-latest-thumb img,
-.tp-reports #kboard-default-latest .tp-latest-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.tp-latest-thumb.is-empty { background: #f4f4f4 url(https://trendportal.kr/wp-content/uploads/2026/09/tp_profile.png) center / 24px no-repeat; }
-.tp-latest-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.tp-latest-title,
-.tp-latest-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tp-latest-title { font-size: 1rem; font-weight: 700; }
-.tp-latest-meta { color: #757575; font-size: 0.8125rem; font-weight: 500; }
-.tp-reports-more { margin: 1.25rem 0 0; text-align: right; }
-.tp-reports-more a { color: #111; font-weight: 700; text-decoration: none; border-bottom: 2px solid #111; padding-bottom: 2px; }
-/* Reports first (10/18, Sunghyun: reports are the top priority): show the block above the news.
-   The template order stays as is; the wide group becomes a column and the reports block is moved to the front */
-main .alignwide:has(> .tp-reports) { display: flex; flex-direction: column; }
-main .alignwide:has(> .tp-reports) > * { width: 100%; }
-main .alignwide > .tp-reports { order: -1; margin-top: 0 !important; margin-bottom: var(--wp--preset--spacing--60); }
-main .alignwide > .tp-reports + * { margin-block-start: 0; }
-
-/* ---------- Home on wide screens (10/29): fill the side margins ----------
-   Only from 1400px up; below that the 1000px column stays exactly as before (phones and tablets untouched).
-   Reports go two columns and news five; weekly + interviews sit side by side (.tp-pair, three cards each).
-   Scoped through :has(> .tp-reports) so archive and search pages keep their own 1000px column */
-@media (min-width: 1400px) {
-  main .alignwide:has(> .tp-reports) { max-width: 1560px !important; }
-  main .alignwide:has(> .tp-reports) > * { max-width: 1560px !important; }
-  main .alignwide:has(> .tp-reports) .wp-block-post-template.columns-3 { grid-template-columns: repeat(5, 1fr) !important; }
-  .tp-reports > div:not(.tp-reports-head) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
-  .tp-reports .tp-latest-notice { grid-column: 1 / -1; }
-  .tp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: var(--wp--preset--spacing--70); }
-  .tp-pair > .tp-series { margin-top: 0 !important; }
-  .tp-pair .tp-series .wp-block-post-template { grid-template-columns: repeat(3, 1fr); }
-  .tp-pair .tp-series .wp-block-post-template > li:nth-child(n+4) { display: none; }
-}
-
-/* Interviews on phones (10/29): the same poster cards as the news list, every card one size.
-   The series layout above makes the newest item a big square, which does not suit one interview a week.
-   The category and date blocks sit in the template but stay hidden on desktop, where a card is photo + title only */
-.tp-interviews .wp-block-post-terms,
-.tp-interviews .wp-block-post-date { display: none; }
-@media (max-width: 781px) {
-  .tp-interviews .wp-block-post-template { grid-template-columns: 1fr 1fr; gap: 22px 12px; }
-  .tp-interviews .wp-block-post-template > li,
-  .tp-interviews .wp-block-post-template > li:first-child { display: block; padding: 0; border-bottom: 0; }
-  .tp-interviews .wp-block-post-featured-image,
-  .tp-interviews .wp-block-post-template > li:first-child .wp-block-post-featured-image { margin: 0 !important; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-  .tp-interviews .wp-block-post-featured-image img,
-  .tp-interviews .wp-block-post-template > li:first-child .wp-block-post-featured-image img { aspect-ratio: 4 / 5 !important; object-fit: cover; object-position: 50% 50%; }
-  .tp-interviews .wp-block-post-template > li > .wp-block-post-terms { display: block; margin: 10px 0 0 !important; font-size: 0.6875rem; font-weight: 700; }
-  .tp-interviews .wp-block-post-terms a { color: #2f6bff; text-decoration: none; }
-  .tp-interviews .wp-block-post-template > li > .wp-block-post-title,
-  .tp-interviews .wp-block-post-template > li:first-child .wp-block-post-title { margin: 2px 0 4px !important; font-size: 0.875rem !important; line-height: 1.35; }
-  .tp-interviews .wp-block-post-template > li > .wp-block-post-date { display: block; margin: 0 !important; font-size: 0.6875rem; font-weight: 600; color: rgba(17, 17, 17, 0.6); }
-}
-
-/* Interviews on desktop (11/10): the same frosted glass as the news list, plus the date and view count.
-   Same grey stage and glass card values as the news grid above; phones keep the plain poster cards.
-   The category stays hidden because every card here is an interview */
-@media (min-width: 782px) {
-  .tp-interviews .wp-block-post-template {
-    width: calc(100% + 28px);
-    margin-left: -14px !important;
-    margin-right: -14px !important;
-    padding: 14px !important;
-    border-radius: 26px;
-    background:
-      radial-gradient(40% 30% at 15% 12%, #c9c9cf 0%, transparent 70%),
-      radial-gradient(45% 28% at 90% 45%, #d6d6db 0%, transparent 70%),
-      radial-gradient(40% 30% at 20% 85%, #cfcfd4 0%, transparent 70%),
-      #f2f2f4;
-  }
-  .tp-interviews .wp-block-post-template > li {
-    position: relative;
-    padding: 12px !important;
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    border-radius: 18px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    backdrop-filter: blur(18px) saturate(160%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.07);
-  }
-  .tp-interviews .wp-block-post-featured-image { margin: 0 0 10px; border-radius: 10px; }
-  .tp-interviews .wp-block-post-title { margin: 0 0 4px !important; font-size: 1rem !important; line-height: 1.4; }
-  .tp-interviews .wp-block-post-template > li > .wp-block-post-date { display: block; margin: 0 !important; font-size: 0.75rem; font-weight: 600; color: rgba(17, 17, 17, 0.6); }
-}
 
 /* ---------- Post page: cover (M1 light grain) ---------- */
 .tp-cover {
@@ -1541,4 +1347,142 @@ body:has(.tp-fmt-black) { overflow-x: clip; }
   .tp-pg-head { padding: 32px 16px 0; }
   .tp-pg-head .wp-block-post-title { padding-bottom: 12px; font-size: 28px; }
   .tp-page .wp-block-post-content { margin-top: 28px !important; padding: 0 16px !important; font-size: 15px; }
+}
+
+/* ---------- Home (redesign A10, 11/27): this week's weekly | interview | trending, reports band, card news, past posts ---------- */
+/* Everything sits inside main.tp-home (the 1264px .tp-wrap column the header uses). Card-news lists stay Query Loops with
+   Post Featured Image blocks, so the 1,000+ badges, TP View Count and the phone card sheet keep working; the glass-card
+   look of the other lists is switched off here because the redesign uses plain tiles */
+.wp-site-blocks > .tp-home { margin-block-start: 0 !important; }
+.tp-home { padding-top: 32px; font-family: var(--wp--preset--font-family--pretendard), -apple-system, sans-serif; -webkit-font-smoothing: antialiased; word-break: keep-all; color: #111; }
+.tp-home *, .tp-home *::before, .tp-home *::after { box-sizing: border-box; }
+.tp-home .is-layout-flow > * { margin-block: 0; }
+.tp-home .wp-block-post-template { margin: 0; padding: 0; list-style: none; }
+.tp-home .wp-block-post-template > li { margin: 0; }
+.tp-home .wp-block-post-featured-image { margin: 0; }
+.tp-home .wp-block-post-featured-image img { display: block; }
+.tp-home .tp-sr { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Section title: bold 3px rule, the see-all link small and grey on the right */
+.tp-sec-h { display: flex; align-items: flex-end; justify-content: space-between; margin: 0 0 20px !important; padding-bottom: 12px; border-bottom: 3px solid #111; color: #111; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.tp-sec-h small { color: #8a8a8a; font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.tp-sec-h small a { color: inherit; text-decoration: none; }
+.tp-sec-h small a:hover { color: #111; }
+.tp-sec-btn { display: block; margin-left: 16px; padding: 7px 14px; background: #2F5FC4; color: #fff !important; font-size: 13px; font-weight: 700; letter-spacing: 0; line-height: 1.3; text-decoration: none; }
+.tp-sec-btn:hover { background: #264EA3; }
+.tp-side .tp-sec-h { align-items: center; }
+.tp-side .tp-sec-h small { margin-left: auto; }
+/* KBoard's own latest-list skin draws a rounded box with a 20px margin; the band sits flat on the page */
+.tp-side #kboard-default-latest { margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
+
+/* Top: three equal columns; the reports band runs full width under them */
+.tp-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 36px; }
+.tp-top > * { min-width: 0; }
+.tp-pop .wp-block-post-template { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+/* 1,000+ badges a little smaller on the 2 x 2 mosaic */
+.tp-pop .wp-block-post .wp-block-post-featured-image::after,
+.tp-pop .wp-block-post .wp-block-post-featured-image::before { padding: 2px 5px 2px 17px; background-position: 5px 50%; background-size: 9px 9px; font-size: 10px; }
+.tp-pop .wp-block-post.tag-tp1000.tag-tplike1000 .wp-block-post-featured-image::before { top: 28px; }
+@media (min-width: 1101px) {
+  .tp-top > .tp-side { grid-column: 1 / -1; margin-top: 72px; }
+}
+
+/* Card news: plain 4:5 tiles, six across (PC loop of 12) / two across (phone loop of 6) */
+.tp-cn { margin-top: 72px; }
+.tp-cn .tp-search { margin: 0 0 14px; }
+.tp-cn .tp-chips { margin: 0 0 24px; }
+.tp-cn-m { display: none; }
+.tp-home .wp-block-post-template.is-layout-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 36px 24px !important; width: 100% !important; margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: none !important; }
+.tp-home .wp-block-post-template.is-layout-grid > li { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+.tp-home .wp-block-post-template.is-layout-grid .wp-block-post-featured-image,
+.tp-arch .wp-block-post-featured-image { margin: 0 0 12px !important; border-radius: 0 !important; box-shadow: none !important; }
+.tp-home .tp-kicker { display: block; margin: 0 !important; color: #8a8a8a; font-size: 12px !important; font-weight: 700 !important; letter-spacing: 0.02em; line-height: 1.4; }
+.tp-home .tp-kicker a { color: inherit !important; text-decoration: none; }
+.tp-home .tp-tile-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 5px 0 6px !important; font-size: 15px !important; font-weight: 700 !important; line-height: 1.4 !important; letter-spacing: -0.02em; text-wrap: wrap; }
+.tp-home .tp-tile-title a { color: #111; text-decoration: none; }
+.tp-home .wp-block-post-template > li .wp-block-post-date,
+.tp-home .wp-block-post-template > li .wp-block-post-date time { margin: 0 !important; color: #8a8a8a !important; font-size: 13px !important; font-weight: 400 !important; }
+.tp-home .wp-block-query-pagination { margin-top: 40px !important; }
+
+/* Past weekly issues | past interviews, side by side, three tiles each (the newest of each is at the top) */
+.tp-arch-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 72px !important; }
+.tp-arch .wp-block-post-template { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+/* Newsletter (site-wide since 11/27): the live form on a black grain band, colours inverted, white subscribe button */
+.tp-nl-wrap { position: relative; overflow: hidden; padding: 56px 32px !important; background: #111; }
+.home .tp-nl-wrap { margin-top: 96px !important; }
+.tp-nl-wrap::before { content: ""; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='tpn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23tpn)'/%3E%3C/svg%3E"); opacity: 0.35; pointer-events: none; }
+.tp-nl-wrap > .tp-nl { position: relative; max-width: 1200px !important; }
+.tp-nl-wrap .tp-nl-label { color: #fff; }
+.tp-nl-wrap .tp-nl-label img { box-shadow: 0 0 0 1.5px #fff; }
+.tp-nl-wrap .tp-nl-title { color: #fff; font-size: 36px; }
+.tp-nl-wrap .tp-nl-desc { color: #bdbdbd; font-size: 16px; }
+.tp-nl-wrap .tp-nl-more { color: #fff; border-bottom-color: #fff; }
+.tp-nl-wrap .tp-nl-row input { border-color: #fff; }
+.tp-nl-wrap .tp-nl-row button { border: 1.5px solid #fff; background: #fff; color: #111; }
+.tp-nl-wrap .tp-nl-row button:hover { border-color: #e6e6e6; background: #e6e6e6; }
+.tp-nl-wrap .tp-nl-note { color: #a8a8a8 !important; }
+.tp-nl-wrap .tp-nl-agree label { color: #ddd; }
+.tp-nl-wrap .tp-nl-agree input { accent-color: #fff; }
+.tp-nl-wrap .tp-nl-agree summary { color: #a8a8a8; }
+.tp-nl-wrap .tp-nl-terms { background: rgba(255, 255, 255, 0.06); border-color: #444; color: #ccc; }
+.tp-nl-wrap .tp-nl-terms a { color: #fff; }
+.tp-nl-wrap .tp-nl-error { color: #ff7a6e; }
+.wp-site-blocks:has(.tp-nl-wrap) .tp-ftr { margin-top: 0; }
+/* Posts end their main with the band; drop main's bottom margin so the band meets the footer */
+.wp-site-blocks > main:has(.tp-nl-wrap) { margin-bottom: 0 !important; }
+
+/* Tablets: two columns on top (trending hidden), card news four across, past posts stacked */
+@media (max-width: 1100px) {
+  .tp-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; }
+  .tp-pop { display: none; }
+  .tp-side { grid-column: 1 / -1; }
+  .tp-home .wp-block-post-template.is-layout-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .tp-arch-row { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+}
+/* Phones: weekly | interview side by side, reports as a list, card news 2 x 3, no past posts */
+@media (max-width: 700px) {
+  .tp-home { padding-top: 24px; }
+  .tp-top { column-gap: 12px; row-gap: 40px; }
+  .tp-sec-h { margin-bottom: 16px !important; font-size: 20px; }
+  .tp-sec-h small { display: none; }
+  .tp-feat .tp-sec-h { font-size: 17px; }
+  .tp-sec-btn { margin-left: 0; padding: 7px 12px; }
+  .tp-cn { margin-top: 56px; }
+  .tp-cn-pc { display: none; }
+  .tp-cn-m { display: block; }
+  .tp-home .wp-block-post-template.is-layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 28px 12px !important; }
+  .tp-home .wp-block-post-template.is-layout-grid .wp-block-post-featured-image { margin-bottom: 10px !important; }
+  .tp-home .tp-tile-title { margin: 4px 0 5px !important; font-size: 14px !important; }
+  .tp-home .wp-block-post-template > li .wp-block-post-date,
+  .tp-home .wp-block-post-template > li .wp-block-post-date time { font-size: 12px !important; }
+  .tp-home .wp-block-query-pagination { margin-top: 32px !important; }
+  .tp-arch-row { display: none; }
+  .tp-nl-wrap { padding: 44px 16px !important; }
+  .home .tp-nl-wrap { margin-top: 64px !important; }
+  .tp-nl-wrap .tp-nl-title { font-size: 27px; }
+  .tp-nl-wrap .tp-nl-desc { font-size: 14px; }
+}
+
+.tp-home .wp-block-post-featured-image { background: #f2f2f2; }
+
+/* Low laptop screens (13-inch Mac 1440x900 and the like; 11/27, design C, site-wide): the window height picks them out,
+   and the whole site drops from 1264px to 1064px so the 4:5 photos shrink and the reports band shows on the first screen.
+   900px catches a 1440x900 window (~790px inside) but not a 1080p monitor (~920-950px inside) */
+@media (min-width: 1101px) and (max-height: 900px) {
+  :root { --tp-hdr: 103px; }
+  .tp-wrap { max-width: 1064px; }
+  .tp-hdr-top { padding-top: 18px; }
+  .tp-hdr .tp-logo { font-size: 26px; }
+  .tp-hdr .tp-logo img { width: 30px; height: 30px; }
+  .tp-cats { padding-top: 14px; padding-bottom: 12px; font-size: 15px; }
+  .tp-home { padding-top: 22px; }
+  .tp-sec-h { margin-bottom: 14px !important; padding-bottom: 10px; font-size: 20px; }
+  .tp-top > .tp-side { margin-top: 44px; }
+  .tp-cn, .tp-arch-row { margin-top: 56px !important; }
+  .tp-nl-wrap > .tp-nl { max-width: 1000px !important; }
+  .tp-pg-head { max-width: 1064px; }
+  .tp-page .wp-block-post-content,
+  .tp-page .entry-content.wp-block-post-content:has(> #kboard-default-list) { max-width: 1064px !important; }
+  .tp-cover > .alignwide { max-width: 1000px !important; }
 }
