@@ -1594,3 +1594,77 @@ body:has(.tp-fmt-black) { overflow-x: clip; }
   filter: brightness(2.4) saturate(1.35);
 }
 /* cardnews order 1992 end */
+
+/* ---------- Pages (about, contact, report, privacy): home redesign A10 header, title rule, light footer (11/27, design A) ---------- */
+/* Header and footer are separate template parts (tp-header-new, tp-footer-new) wired only into the page template,
+   so the home page and posts keep the old header until the home redesign goes live */
+.tp-hdr, .tp-ftr, .tp-page { --tp-ink: #111; --tp-sub: #555; --tp-blue: #2F5FC4; --tp-blue-dark: #264EA3; --tp-mute: #8a8a8a; --tp-line: #e5e5e5; }
+.tp-hdr, .tp-ftr, .tp-pg-head { font-family: var(--wp--preset--font-family--pretendard), -apple-system, sans-serif; -webkit-font-smoothing: antialiased; word-break: keep-all; color: var(--tp-ink); }
+.tp-hdr *, .tp-ftr *, .tp-page, .tp-page .wp-block-post-content { box-sizing: border-box; }
+.tp-hdr a, .tp-ftr a { color: inherit; text-decoration: none; }
+.tp-wrap { max-width: 1264px; margin: 0 auto; padding: 0 32px; }
+.tp-hdr { background: #fff; border-bottom: 1px solid var(--tp-line); }
+.tp-hdr-top { display: flex; align-items: center; justify-content: space-between; padding-top: 26px; }
+.tp-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--tp-ink) !important; }
+.tp-logo img { width: 34px; height: 34px; border-radius: 50%; }
+.tp-util { display: flex; align-items: center; gap: 26px; font-size: 15px; color: var(--tp-sub); }
+.tp-util a:hover { color: var(--tp-ink); }
+.page-id-1 .tp-util a[href="/about/"], .page-id-151 .tp-util a[href="/contact/"] { color: var(--tp-ink); font-weight: 700; }
+.tp-btn-report { display: inline-block; padding: 9px 16px; background: var(--tp-blue); color: #fff !important; font-size: 14px; font-weight: 700; }
+.tp-btn-report:hover { background: var(--tp-blue-dark); }
+.tp-cats { display: flex; gap: 26px; padding-top: 22px; padding-bottom: 18px; font-size: 16px; font-weight: 700; color: var(--tp-mute); }
+.tp-cats a:hover { color: var(--tp-ink); }
+.wp-site-blocks > footer.wp-block-template-part:has(> .tp-ftr) { margin-block-start: 0 !important; }
+.tp-ftr { margin-top: 96px; border-top: 1px solid var(--tp-line); background: #fff; }
+.tp-ftr .tp-wrap { display: flex; justify-content: space-between; align-items: center; padding-top: 28px; padding-bottom: 40px; font-size: 13px; color: var(--tp-mute); }
+.tp-ftr nav { display: flex; gap: 20px; }
+.tp-ftr nav a:hover { color: var(--tp-ink); }
+.tp-ftr .tp-logo { font-size: 17px; gap: 7px; }
+.tp-ftr .tp-logo img { width: 20px; height: 20px; }
+
+/* Title: the home section title (bold 3px rule) at page scale, starting on the same left line as the logo */
+.tp-page { margin-block-start: 0 !important; }
+.tp-pg-head { max-width: 1264px; margin: 0 auto !important; padding: 56px 32px 0; box-sizing: border-box; }
+.tp-pg-head .wp-block-post-title { margin: 0; padding-bottom: 16px; border-bottom: 3px solid var(--tp-ink); color: var(--tp-ink); font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; text-align: left; }
+/* Body: left column of 760px under the title; the report board uses the full 1200px */
+.tp-pg-body { margin: 0 !important; padding: 0 !important; }
+.tp-page .wp-block-post-content { max-width: 1264px !important; margin: 40px auto 0 !important; padding: 0 32px !important; font-size: 16px; line-height: 1.75; }
+.tp-page .wp-block-post-content > * { max-width: 760px !important; margin-left: 0 !important; margin-right: 0 !important; }
+.tp-page .wp-block-post-content p, .tp-page .wp-block-post-content h2 { text-align: left !important; text-wrap: pretty; }
+.tp-page .wp-block-post-content h2 { font-size: 20px !important; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+.tp-page .wp-block-post-content a { color: var(--tp-blue); text-decoration: underline; text-underline-offset: 3px; }
+.tp-page .wp-block-post-content hr { border: 0; border-top: 1px solid var(--tp-line); margin: 48px 0; }
+/* The board skin caps the list at 960px (.entry-content:has(> #kboard-default-list)); widen it to the title rule */
+.tp-page .entry-content.wp-block-post-content:has(> #kboard-default-list) { max-width: 1264px !important; }
+.tp-page .wp-block-post-content > #kboard-default-list { max-width: none !important; width: 100%; }
+/* Board: square corners like the home tiles; notice pill, write button and current page in the report blue / ink */
+.tp-page .tp-card-thumb, .tp-page .tp-card-thumb img { border-radius: 0 !important; }
+.tp-page .tp-board-notice { border-radius: 4px; }
+.tp-page .tp-pill.is-notice { background: var(--tp-blue) !important; }
+.tp-page .kboard-pagination .kboard-pagination-pages li a { display: grid !important; place-items: center; width: 46px; height: 46px; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: #f1f1f1 !important; color: var(--tp-ink) !important; font-size: 18px !important; font-weight: 700; line-height: 1 !important; }
+.tp-page .kboard-pagination .kboard-pagination-pages li.active a { background: var(--tp-ink) !important; color: #fff !important; }
+.tp-page .kboard-search { border-radius: 0 !important; }
+.tp-page .kboard-search .kboard-default-button-small { background: var(--tp-ink) !important; border-radius: 0 !important; }
+.tp-page .kboard-control .kboard-default-button-small { height: auto !important; padding: 9px 16px !important; background: var(--tp-blue) !important; border-radius: 0 !important; font-size: 14px !important; font-weight: 700; }
+.tp-page .kboard-control .kboard-default-button-small:hover { background: var(--tp-blue-dark) !important; }
+@media (min-width: 1101px) {
+  .tp-page .tp-board-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 36px 24px !important; }
+}
+/* Phones: links beside the report button move to the footer (no menu button) */
+@media (max-width: 700px) {
+  .tp-wrap { padding: 0 16px; }
+  .tp-hdr-top { padding-top: 16px; }
+  .tp-logo { font-size: 21px; gap: 8px; }
+  .tp-logo img { width: 26px; height: 26px; }
+  .tp-util { gap: 14px; }
+  .tp-util .tp-u-link { display: none; }
+  .tp-btn-report { padding: 7px 12px; font-size: 13px; }
+  .tp-cats { gap: 20px; padding-top: 14px; padding-bottom: 12px; font-size: 15px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .tp-cats::-webkit-scrollbar { display: none; }
+  .tp-ftr { margin-top: 64px; }
+  .tp-ftr .tp-wrap { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .tp-ftr nav { flex-wrap: wrap; gap: 8px 16px; }
+  .tp-pg-head { padding: 32px 16px 0; }
+  .tp-pg-head .wp-block-post-title { padding-bottom: 12px; font-size: 28px; }
+  .tp-page .wp-block-post-content { margin-top: 28px !important; padding: 0 16px !important; font-size: 15px; }
+}
