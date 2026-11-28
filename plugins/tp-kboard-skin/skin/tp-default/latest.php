@@ -44,7 +44,9 @@ ob_start();
 				<?php if($tp_thumb):?><span class="tp-latest-card-blur" style="background-image:url('<?php echo esc_url($tp_thumb)?>')"></span><img src="<?php echo esc_url($tp_thumb)?>" alt="" loading="lazy"><?php endif?>
 			</span>
 			<span class="tp-latest-card-title"><?php echo $tp_report->title?></span>
-			<span class="tp-latest-card-meta"><?php echo esc_html($tp_report->member_display)?> · <?php echo tp_kboard_date($tp_report)?> · <?php echo tp_kboard_views($tp_report)?></span>
+			<?php // 1.8.1: 13인치 화면(카드 146px)에서 한 줄 메타 끝의 조회수가 잘려서, 작성자와 "날짜 · 조회"를 두 줄로 나눴다. 긴 닉네임이 와도 잘리는 건 닉네임뿐이다 ?>
+			<span class="tp-latest-card-meta"><?php echo esc_html($tp_report->member_display)?></span>
+			<span class="tp-latest-card-meta"><?php echo tp_kboard_date($tp_report)?> · <?php echo tp_kboard_views($tp_report)?></span>
 		</a>
 		<?php endforeach?>
 	</div>
