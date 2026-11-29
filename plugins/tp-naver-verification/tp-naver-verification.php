@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: TP Naver Verification
- * Description: 네이버 서치어드바이저 사이트 소유확인용 메타 태그와 운영 주체(연관 채널·협업 문의 창구) 마크업을 <head>에 넣고, 홈의 WebSite 구조화 데이터에 영문 이름(alternateName)을 더한다.
- * Version: 1.4.0
+ * Description: 네이버 서치어드바이저 사이트 소유확인용 메타 태그와 운영 주체(연관 채널·협업 문의 창구) 마크업을 <head>에 넣고, 홈의 WebSite 구조화 데이터에 영문 이름(alternateName)을 더한다. 홈의 헤더 로고를 H1 제목으로 만든다.
+ * Version: 1.5.0
  * Author: Trendportal
  */
 
@@ -131,3 +131,31 @@ function tp_site_name_add_alternate( $match ) {
 	// Jetpack과 같은 방식으로 인코딩한다: 한글은 그대로, 슬래시는 이스케이프("</script>"로 블록이 끊기지 않게)
 	return '<script type="application/ld+json">' . wp_json_encode( $doc, JSON_UNESCAPED_UNICODE ) . '</script>';
 }
+
+/*
+ * 홈의 H1 (1.5.0, 2026-11-30)
+ *
+ * 홈에는 H2(칸 제목)·H3(글 제목)만 있고 페이지 전체의 제목인 H1이 없었다.
+ * 안 보이는 H1을 따로 숨겨 넣는 대신, 이미 화면에 보이는 로고를 홈에서만 H1으로 감싼다.
+ * 글·페이지는 자기 제목이 H1이므로 거기까지 바꾸면 H1이 두 개가 된다 → 홈 첫 화면에서만.
+ *
+ * h1에 display:contents를 주면 상자가 사라져 로고가 원래 자리(헤더 flex의 첫 칸)를 그대로 차지한다.
+ * 테마의 h1 글자 설정(굵기·크기·줄 높이)이 로고로 내려오지 않게 font 등은 부모 값으로 되돌린다.
+ * 로고 그림에는 화면 글자(TRENDPORTAL)에 없는 한글 이름을 대체 텍스트로 넣어, H1이 두 이름을 함께 갖게 한다.
+ */
+function tp_home_logo_h1( $html, $block ) {
+	if ( ! is_front_page() || is_paged() || 'header' !== ( $block['attrs']['slug'] ?? '' ) || false !== stripos( $html, '<h1' ) ) {
+		return $html;
+	}
+	$out = preg_replace_callback(
+		'#<a class="tp-logo"[^>]*>.*?</a>#s',
+		function ( $m ) {
+			$logo = preg_replace( '/(<img\b[^>]*?)\salt=""/', '$1 alt="트렌드포털"', $m[0], 1 );
+			return '<h1 style="display:contents;font:inherit;letter-spacing:inherit;color:inherit">' . $logo . '</h1>';
+		},
+		$html,
+		1
+	);
+	return null === $out ? $html : $out; // 정규식 오류면 헤더를 그대로 둔다
+}
+add_filter( 'render_block_core/template-part', 'tp_home_logo_h1', 10, 2 );
