@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: TP Naver Verification
- * Description: 네이버 서치어드바이저 사이트 소유확인용 메타 태그와 연관 채널 마크업을 <head>에 넣고, 홈의 WebSite 구조화 데이터에 영문 이름(alternateName)을 더한다.
- * Version: 1.3.0
+ * Description: 네이버 서치어드바이저 사이트 소유확인용 메타 태그와 운영 주체(연관 채널·협업 문의 창구) 마크업을 <head>에 넣고, 홈의 WebSite 구조화 데이터에 영문 이름(alternateName)을 더한다.
+ * Version: 1.4.0
  * Author: Trendportal
  */
 
@@ -23,13 +23,20 @@ function tp_naver_verification_meta() {
 add_action( 'wp_head', 'tp_naver_verification_meta', 1 );
 
 /**
- * 네이버 "연관 채널" 마크업. 네이버 가이드가 루트 페이지에 넣으라고 해서 홈에서만 출력한다.
+ * 운영 주체(Organization) 구조화 데이터. 원래는 네이버 "연관 채널" 가이드에 따라 홈에서만 내보냈다.
  *
- * Jetpack이 이미 Organization JSON-LD를 내고 있으므로, 같은 @id를 써서
- * 검색엔진이 "두 번째 회사"가 아니라 "같은 회사의 추가 정보"로 합쳐 읽게 한다.
+ * 1.4.0 (2026-11-29, GEO): 모든 페이지로 넓히고 연락 창구를 더한다.
+ * - Jetpack은 글의 publisher를 "#organization"이라는 번호(@id)로만 가리키는데, 그 번호의 내용은 홈에만 있었다.
+ *   검색엔진은 페이지를 한 장씩 읽으므로, 글만 읽은 쪽은 발행처 이름도 계정도 알 수 없었다.
+ * - 광고·협업 문의 메일은 /contact/ 본문에 이미 공개된 값이다. 화면에 없는 사실은 여기에 넣지 않는다
+ *   (팔로워 수 같은 숫자는 시간이 지나면 틀린 값이 되므로 넣지 않는다).
+ *
+ * 홈에는 Jetpack의 Organization이 따로 있지만 같은 @id라서 "두 번째 회사"가 아니라
+ * "같은 회사의 추가 정보"로 합쳐 읽힌다. 설명·로고는 홈에서 Jetpack이 내므로 나머지 페이지에서만 더한다.
  */
 function tp_naver_channel_jsonld() {
-	if ( ! is_front_page() ) {
+	// 404와 검색 결과 페이지는 색인 대상이 아니라서 뺀다
+	if ( is_404() || is_search() ) {
 		return;
 	}
 
@@ -40,14 +47,35 @@ function tp_naver_channel_jsonld() {
 		'name'          => '트렌드포털',
 		'alternateName' => 'TRENDPORTAL',
 		'url'           => 'https://trendportal.kr/',
+		'email'         => 'contact@trendportal.kr',
+		'contactPoint'  => array(
+			'@type'             => 'ContactPoint',
+			'contactType'       => '광고·협업 문의',
+			'email'             => 'contact@trendportal.kr',
+			'url'               => 'https://trendportal.kr/contact/',
+			'availableLanguage' => 'ko',
+		),
 		'sameAs'        => array(
 			'https://www.instagram.com/trend__portal/',
 			'https://blog.naver.com/trendportal',
 		),
 	);
 
+	if ( ! is_front_page() ) {
+		// 홈의 검색 설명과 같은 문장을 쓴다. 설정에서 바꾸면 여기도 따라 바뀐다
+		$description = trim( (string) get_option( 'advanced_seo_front_page_description', '' ) );
+		if ( '' !== $description ) {
+			$data['description'] = $description;
+		}
+		$logo = get_site_icon_url( 512 );
+		if ( $logo ) {
+			$data['logo'] = $logo;
+		}
+	}
+
 	// 한글·슬래시를 \u 이스케이프 없이 그대로 내보내야 사람이 HTML을 열어 봐도 읽힌다.
-	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+	// 설정값이 섞이므로 "<"는 이스케이프해서 "</script>"로 블록이 끊기지 않게 한다.
+	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'tp_naver_channel_jsonld' );
 
