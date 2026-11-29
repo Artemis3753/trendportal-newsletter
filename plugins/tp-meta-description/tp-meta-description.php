@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: TP Meta Description
- * Description: 사람이 쓴 설명(SEO 설명·요약)이 없는 글의 검색 설명과 공유 미리보기 설명을, 라벨·프로필 카드·출처 줄을 뺀 본문으로 만든다. 공유 이미지가 사이트 아이콘으로 대신 들어가는 곳에는 1200×630 공유 이미지를 넣는다. 공유 이미지 대체 텍스트가 비어 있으면 제목으로 채운다.
- * Version: 1.3.0
+ * Description: 사람이 쓴 설명(SEO 설명·요약)이 없는 글의 검색 설명과 공유 미리보기 설명을, 라벨·프로필 카드·출처 줄·공지를 뺀 본문으로 만든다. 공유 이미지가 사이트 아이콘으로 대신 들어가는 곳에는 1200×630 공유 이미지를 넣는다. 공유 이미지 대체 텍스트가 비어 있으면 제목으로 채운다.
+ * Version: 1.4.0
  * Author: Trendportal
  */
 
@@ -70,10 +70,16 @@ function tp_md_build_description( $html ) {
 	foreach ( $xp->query( './/figure | .//script | .//style', $root ) as $node ) {
 		$remove[] = $node; // 사진 캡션·임베드는 설명이 아니다
 	}
-	// 광고 글 맨 위 고지 문단("[광고] 이 글은 유료 광고를…", 지침서 10번). 고지는 본문에 두고 설명은 내용으로 시작한다 (1.3.0)
+	// 설명은 내용으로 시작해야 하므로, 본문 앞에 붙는 안내 문단을 뺀다(본문에는 그대로 둔다).
+	// - 광고 고지("[광고] 이 글은 유료 광고를…", 지침서 10번, 1.3.0)
+	// - 인터뷰 공지("📢공지 : 매주 월요일…"). 검색 결과와 AI가 읽는 설명이 공지로 시작하는 글이 있었다 (1.4.0)
+	// 인터뷰 라벨("[ 🔎 트포 인터뷰 : … ]")은 누구 인터뷰인지 알려 주는 유일한 줄이라 빼지 않고 괄호·기호만 뗀다 (1.4.0)
 	foreach ( $xp->query( './/p', $root ) as $node ) {
-		if ( 0 === strpos( ltrim( $node->textContent ), '[광고]' ) ) {
+		$line = trim( $node->textContent );
+		if ( preg_match( '/^(\[광고\]|(📢\s*)?공지\s*:)/u', $line ) ) {
 			$remove[] = $node;
+		} elseif ( preg_match( '/^\[\s*🔎\s*(.+?)\s*\]$/u', $line, $label ) ) {
+			$node->textContent = $label[1] . '.';
 		}
 	}
 	foreach ( $remove as $node ) {
