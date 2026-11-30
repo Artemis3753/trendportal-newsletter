@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: TP Header Scroll
- * Description: 유리 헤더를 아래로 스크롤하면 숨기고, 위로 스크롤하면 다시 보여 준다(아이폰 사파리 주소창처럼). 숨김 모양은 추가 CSS의 .tp-hdr-hidden이 맡는다. 폰 메뉴는 열 때 헤더 위치에 맞추고, 바깥을 누르면 닫는다.
- * Version: 1.1.0
+ * Description: 유리 헤더를 아래로 스크롤하면 숨기고, 위로 스크롤하면 다시 보여 준다(아이폰 사파리 주소창처럼). 숨김 모양은 추가 CSS의 .tp-hdr-hidden이 맡는다. 폰 메뉴는 열 때 헤더 위치에 맞추고, 바깥을 누르면 닫는다. 카테고리 탭 가운데 지금 보고 있는 목록에 aria-current를 붙인다.
+ * Version: 1.2.0
  * Author: Trendportal
  */
 
@@ -76,3 +76,33 @@ function tp_hs_footer() {
 	<?php
 }
 add_action( 'wp_footer', 'tp_hs_footer' );
+
+/*
+ * 현재 탭 표시 (1.2.0, 2026-11-30)
+ *
+ * 헤더는 모든 페이지가 같이 쓰는 고정 HTML이라 어느 탭에 들어와 있는지 스스로 알 수 없다.
+ * body 클래스로 CSS만 칠하면 눈에는 보여도 화면 낭독기에는 전해지지 않으므로, 서버에서 aria-current를 붙이고
+ * 색은 추가 CSS의 .tp-cats a[aria-current]가 맡는다.
+ * 주소를 목록 주소와 비교하므로 탭을 더하거나 빼도 여기는 고칠 것이 없다.
+ */
+function tp_hs_current_tab( $html, $block ) {
+	if ( 'header' !== ( $block['attrs']['slug'] ?? '' ) || ! ( is_category() || is_tag() ) ) {
+		return $html;
+	}
+	$link = get_term_link( get_queried_object() );
+	if ( is_wp_error( $link ) ) {
+		return $html;
+	}
+	$href  = 'href="' . wp_make_link_relative( $link ) . '"';
+	$value = is_paged() ? 'true' : 'page'; // 2쪽부터는 탭 링크(1쪽)와 지금 주소가 달라서 "page"가 아니다
+	$out   = preg_replace_callback(
+		'#<nav class="tp-wrap tp-cats".*?</nav>#s',
+		function ( $m ) use ( $href, $value ) {
+			return str_replace( $href, $href . ' aria-current="' . $value . '"', $m[0] );
+		},
+		$html,
+		1
+	);
+	return null === $out ? $html : $out; // 정규식 오류면 헤더를 그대로 둔다
+}
+add_filter( 'render_block_core/template-part', 'tp_hs_current_tab', 10, 2 );

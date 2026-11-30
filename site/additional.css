@@ -1292,8 +1292,8 @@ body:has(.tp-fmt-black) { overflow-x: clip; }
 .page-id-1 .tp-util a[href="/about/"], .page-id-151 .tp-util a[href="/contact/"] { color: var(--tp-ink); font-weight: 700; }
 .tp-btn-report { display: inline-block; padding: 9px 16px; background: var(--tp-blue); color: #fff !important; font-size: 14px; font-weight: 700; }
 .tp-btn-report:hover { background: var(--tp-blue-dark); }
-.tp-cats { display: flex; gap: 26px; padding-top: 22px; padding-bottom: 18px; font-size: 16px; font-weight: 700; color: var(--tp-mute); }
-.tp-cats a:hover { color: var(--tp-ink); }
+.tp-cats { display: flex; gap: 26px; padding-top: 22px; padding-bottom: 18px; font-size: 16px; font-weight: 700; color: #6b6b6b; }
+.tp-cats a:hover, .tp-cats a[aria-current] { color: var(--tp-ink); }
 .wp-site-blocks > footer.wp-block-template-part:has(> .tp-ftr) { margin-block-start: 0 !important; }
 .tp-ftr { margin-top: 96px; border-top: 1px solid var(--tp-line); background: #fff; }
 .tp-ftr .tp-wrap { display: flex; justify-content: space-between; align-items: center; padding-top: 28px; padding-bottom: 40px; font-size: 13px; color: var(--tp-mute); }
