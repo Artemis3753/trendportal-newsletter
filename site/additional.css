@@ -1440,7 +1440,7 @@ body:has(.tp-fmt-black) { overflow-x: clip; }
   .tp-home .wp-block-post-template.is-layout-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
   .tp-arch-row { grid-template-columns: minmax(0, 1fr); gap: 56px; }
 }
-/* Phones: weekly | interview side by side, reports as a list, card news 2 x 3, no past posts */
+/* Phones: weekly | interview side by side, reports as a list, card news 2 x 4, no past posts */
 @media (max-width: 700px) {
   .tp-home { padding-top: 24px; }
   .tp-top { column-gap: 12px; row-gap: 40px; }
@@ -1453,7 +1453,11 @@ body:has(.tp-fmt-black) { overflow-x: clip; }
   .tp-cn-m { display: block; }
   .tp-home .wp-block-post-template.is-layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 28px 12px !important; }
   .tp-home .wp-block-post-template.is-layout-grid .wp-block-post-featured-image { margin-bottom: 10px !important; }
-  .tp-home .tp-tile-title { margin: 4px 0 5px !important; font-size: 14px !important; }
+  /* Titles run two or three lines here, so a fixed three-line box left a hole above the date. Each row now takes the height
+     of its taller title, and the date sits at the bottom of the card so the two dates in a row stay aligned */
+  .tp-home .wp-block-post-template.is-layout-grid > li { display: flex !important; flex-direction: column; }
+  .tp-home .tp-tile-title { min-height: 0; margin: 4px 0 5px !important; font-size: 14px !important; }
+  .tp-home .wp-block-post-template.is-layout-grid > li > .wp-block-post-date { margin-top: auto !important; }
   .tp-home .wp-block-post-template > li .wp-block-post-date,
   .tp-home .wp-block-post-template > li .wp-block-post-date time { font-size: 12px !important; }
   .tp-home .wp-block-query-pagination { margin-top: 32px !important; }
