@@ -3,7 +3,7 @@
 메일을 읽고 일정을 뽑는 일(판단이 필요한 일)은 트란시스(Claude)가 하고,
 이 스크립트는 그 결과를 받아 시트에 보내고, D-day로 고르고, 메일 HTML을 만든다.
 
-    python3 transis/transis.py since                 # 낮 동기화용: 지난 정리 이후를 찾는 Gmail 검색어 (after:<초>)
+    python3 transis/transis.py since                 # 낮 동기화용: 지난 정리 이후를 찾는 Gmail 검색어 (newer_than:<시간>h)
     python3 transis/transis.py state                 # 이번에 읽을 범위(FULL/DAILY) + 이번 묶음 스레드 + 시트의 지금 일정 (금액·입금자명은 뺌)
     python3 transis/transis.py queue ids.txt         # FULL 시작: 읽을 스레드 id 목록(한 줄에 하나)을 시트에 저장
     python3 transis/transis.py run extracted.json    # 시트에 보내기 → 다시 읽기 → 고르기 → /tmp/transis/에 메일 파일
@@ -22,6 +22,7 @@ import hashlib
 import hmac
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -521,10 +522,18 @@ def scan_mode(res):
     return 'DAILY' if res.get('fullScanAt') else 'FULL'
 
 
-# 낮 동기화(SYNC, 12시)는 최근 하루가 아니라 지난 정리 이후 새 메일만 읽는다(10/17, 비용 절약).
+# 낮 동기화(SYNC)는 최근 하루가 아니라 지난 정리 이후 새 메일만 읽는다(10/17, 비용 절약).
 # 기준 = 시트의 마지막 정리 시각(updatedAt). 그 시각은 메일을 다 읽은 뒤(run) 찍혀서, 검색과 run 사이에 온 메일을
 # 놓치지 않게 30분을 겹쳐 잡는다. 실행 하나가 실패해도 다음 실행이 마지막 성공 시각부터 다시 찾는다
 SINCE_OVERLAP_MIN = 30
+
+
+def since_operator(start, now):
+    """after:<초>를 쓰지 않는 이유: 늦어도 11/25부터 새 메일이 있어도 0건이 나온다(12/1 재현).
+    after:날짜는 자정 기준이 한국 시간과 달라 아침 메일이 빠진다. 시간은 올림해서 구간이 좁아지지 않게 하고,
+    하루가 넘으면 커넥터 설명에 있는 일 단위(d)를 쓴다"""
+    hours = max(1, math.ceil((now - start).total_seconds() / 3600))
+    return f'newer_than:{hours}h' if hours < 24 else f'newer_than:{math.ceil(hours / 24)}d'
 
 
 def cmd_since():
@@ -534,10 +543,12 @@ def cmd_since():
         print('newer_than:1d')
     else:
         start = dt.datetime.fromisoformat(at) - dt.timedelta(minutes=SINCE_OVERLAP_MIN)
-        print(f'after:{int(start.timestamp())}')  # Gmail 검색은 초 단위 시각(epoch)을 받는다
+        print(since_operator(start, dt.datetime.now(SEOUL)))
+        # 0건일 때 하루치를 다시 찾아 메일 날짜와 견줄 기준 시각 (PROMPT.md 0단계)
+        print(f'since: {start.astimezone(SEOUL).isoformat()}')
     # 맨 처음 전체 훑기는 여러 실행에 나눠 이어 가야 해서 낮 실행도 평소 순서대로 한다
     if scan_mode(res) == 'FULL':
-        print('scan: FULL (ignore the line above and follow the steps as usual)')
+        print('scan: FULL (ignore the lines above and follow the steps as usual)')
 
 
 def cmd_state():

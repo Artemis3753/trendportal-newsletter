@@ -21,10 +21,11 @@ The schedule sheet's web app sometimes stays slow or returns 404/500 for a few m
 
 ## Steps
 
-0. **`SYNC` only.** Run `python3 transis/transis.py since`. It prints one Gmail search operator, such as `after:1792150000` (the sheet's last update minus 30 minutes).
-   - If it also prints a line `scan: FULL`, ignore the operator and do steps 1 to 6 as usual.
+0. **`SYNC` only.** Run `python3 transis/transis.py since`. It prints one Gmail search operator, such as `newer_than:7h`, and a line such as `since: 2026-12-01T08:37:39+09:00` (the sheet's last update minus 30 minutes; the operator is rounded up, so it can reach a little further back). Never replace the operator with `after:<seconds>` (the connector returns nothing for it) or `after:<date>` (its midnight is not Korean time, so morning mail is lost).
+   - If it also prints a line `scan: FULL`, ignore the other lines and do steps 1 to 6 as usual.
    - Otherwise search `<operator> -in:drafts` the way step 2a describes (`pageSize` 50, `THREAD_VIEW_METADATA_ONLY`, follow `nextPageToken`) and apply the candidate rule of step 2b.
-   - **If no candidate thread is left**, do not run `state` or `run`. Do only step 4b (the calendar changes on its own, even without new mail), send nothing, and report in Korean `<operator> 이후 새 메일 없음`, how many threads the search returned, and the step 4b counts.
+   - **If that search returns no thread at all**, check once that it is not a broken search: search `newer_than:1d -in:drafts` the same way and apply the candidate rule of step 2b. The list carries no dates, so read the newest listed message of each candidate thread with `get_message` (`messageFormat` `MINIMAL`). The threads whose message `date` (UTC) is at or after the `since:` time (Korean time) are the candidates. If there are any, say in the report that the operator missed them. Skip this check when the operator is already `newer_than:1d` or longer.
+   - **If no candidate thread is left**, do not run `state` or `run`. Do only step 4b (the calendar changes on its own, even without new mail), send nothing, and report in Korean `<operator> 이후 새 메일 없음`, how many threads each search returned, and the step 4b counts.
    - Otherwise do steps 1 to 6. In step 2a, use these candidates in place of the `newer_than:1d` search.
 
 1. Run `python3 transis/transis.py state`. The first line says the scan mode, `FULL` or `DAILY`. In `FULL` mode the next line is about the **full queue** (see step 2). The rest lists the items already in the sheet, one per line (no, key, type, brand, title, date, time, tentative, done, removed, source). An empty date means the date is still open (일정 미정). Use the list to keep keys stable and to notice date changes.
