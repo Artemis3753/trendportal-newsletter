@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TP Robots
  * Description: robots.txt에서 AI "검색" 봇(답변할 때 실시간으로 글을 읽어 가는 봇)과 Google-Extended(Gemini 앱 답변 근거)는 열고, 나머지 AI "학습" 봇 차단은 그대로 둔다. Jetpack·WordPress.com이 넣는 차단 목록에서 PerplexityBot·Google-Extended만 빼고 허용 규칙을 명시한다. 이 플러그인을 끄면 예전 robots.txt로 돌아간다.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: Trendportal
  */
 
@@ -42,6 +42,15 @@ function tp_robots_unblock_agents() {
 }
 
 /**
+ * 1.2.0 (2026-12-05): PerplexityBot은 따로 그룹을 만들어 제보 게시판의 쿼리 주소(/report/?...)만 막는다.
+ * 11/28·12/4 두 번, PerplexityBot이 5~10분 사이에 /report/를 수백~천 번 요청했다. KBoard 게시판은 글 보기·목록 넘김·
+ * 검색이 전부 /report/?mod=...&uid=... 같은 쿼리 주소라서 봇이 끝없이 새 주소를 만나고, 그 몰림이
+ * WordPress.com 플랫폼 속도 제한(429)에 걸렸다. 게시판 첫 화면(/report/)은 그대로 열어 두어
+ * Perplexity가 "제보를 받는 곳"이라는 건 계속 알 수 있게 했다(사용자 결정 12/5).
+ * robots.txt에서 ?는 와일드카드가 아니라 글자 그대로라서, "/report/?"는 /report/ 뒤에 쿼리가 붙은 주소만 뜻한다.
+ */
+
+/**
  * 허용을 명시할 AI 검색 봇. 모두 "질문을 받은 그 순간" 글을 읽어 가는 봇이다.
  */
 function tp_robots_search_agents() {
@@ -50,7 +59,6 @@ function tp_robots_search_agents() {
 		'ChatGPT-User',     // ChatGPT가 대화 중 링크를 직접 열 때
 		'Claude-SearchBot', // Claude 검색 색인
 		'Claude-User',      // Claude가 대화 중 링크를 직접 열 때
-		'PerplexityBot',    // Perplexity 검색 색인
 		'Perplexity-User',  // Perplexity가 대화 중 링크를 직접 열 때
 		'Google-Extended',  // 실제 방문 봇은 아니고 Gemini 앱 근거·학습 사용 허락 표시(1.1.0)
 	);
@@ -108,6 +116,12 @@ function tp_robots_filter( $output, $is_public ) {
 	}
 	// 기본 그룹(*)과 같은 관리자 화면 제외를 유지한다. 이 그룹이 생기면 해당 봇은 * 그룹을 안 읽기 때문이다.
 	$block .= "Allow: /\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n";
+
+	// PerplexityBot은 위 그룹에 같이 넣지 않는다. 한 봇이 여러 그룹에 나오면 봇마다 합치거나 첫 그룹만 읽는 등
+	// 해석이 갈려서, 게시판 차단 규칙이 무시될 수 있기 때문이다(1.2.0).
+	$block .= "\n# PerplexityBot: welcome, except the report board's query pages (TP Robots 1.2.0)\n";
+	$block .= "User-agent: PerplexityBot\n";
+	$block .= "Allow: /\nDisallow: /report/?\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n";
 
 	return rtrim( $output ) . "\n\n" . $block;
 }
