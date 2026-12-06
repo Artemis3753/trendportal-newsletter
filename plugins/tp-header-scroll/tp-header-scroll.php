@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: TP Header Scroll
- * Description: 유리 헤더를 아래로 스크롤하면 숨기고, 위로 스크롤하면 다시 보여 준다(아이폰 사파리 주소창처럼). 숨김 모양은 추가 CSS의 .tp-hdr-hidden이 맡는다. 폰 메뉴는 열 때 헤더 위치에 맞추고, 바깥을 누르면 닫는다. 카테고리 탭 가운데 지금 보고 있는 목록에 aria-current를 붙인다.
- * Version: 1.2.0
+ * Description: 유리 헤더를 아래로 스크롤하면 숨기고, 위로 스크롤하면 다시 보여 준다(아이폰 사파리 주소창처럼). 숨김 모양은 추가 CSS의 .tp-hdr-hidden이 맡는다. 폰 메뉴(☰ → 소개·광고·협업 문의)는 버튼으로 열고, 바깥을 누르거나 Esc로 닫는다. 카테고리 탭 가운데 지금 보고 있는 목록에 aria-current를 붙인다.
+ * Version: 1.3.0
  * Author: Trendportal
  */
 
@@ -27,7 +27,7 @@ function tp_hs_footer() {
 	function update() {
 		var y = window.scrollY;
 		// 폰 메뉴가 열려 있으면 숨기지 않는다(메뉴가 헤더 안에 있다)
-		var menuOpen = header.querySelector('.wp-block-navigation__responsive-container.is-menu-open');
+		var menuOpen = header.querySelector('.wp-block-navigation__responsive-container.is-menu-open, .tp-menu-panel.is-open');
 		if (menuOpen || y < TOP_ZONE) {
 			header.classList.remove('tp-hdr-hidden');
 		} else if (y > last + NUDGE) {
@@ -48,6 +48,37 @@ function tp_hs_footer() {
 	header.addEventListener('focusin', function () {
 		header.classList.remove('tp-hdr-hidden');
 	});
+
+	/*
+	 * 폰 메뉴(☰, 2026-12-06). 헤더 HTML에 버튼·패널·막이 이미 들어 있고(모양은 추가 CSS의 폰 구간),
+	 * 여기서는 열림 상태만 다룬다. 열림/닫힘은 setOpen 한 곳으로만 바꿔서 버튼·패널·막·스크롤 잠금이 어긋나지 않게 한다.
+	 * 상태의 원본은 버튼의 aria-expanded이고, 클래스(.is-open)는 거기에 맞춰 따라온다.
+	 * 아래의 옛 navigation 메뉴 코드는 이 요소가 없으면 return 하므로, 그보다 먼저 두어야 이 코드가 건너뛰어지지 않는다.
+	 */
+	var btn = header.querySelector('.tp-menu-btn');
+	var panel = header.querySelector('.tp-menu-panel');
+	var scrim = header.querySelector('.tp-menu-scrim');
+	if (btn && panel && scrim) {
+		var root = document.documentElement;
+		var setOpen = function (open) {
+			btn.setAttribute('aria-expanded', String(open));
+			btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+			panel.classList.toggle('is-open', open);
+			scrim.classList.toggle('is-open', open);
+			root.classList.toggle('tp-menu-lock', open); // 열린 동안 페이지가 뒤에서 움직이지 않게 잠근다
+		};
+		var isOpen = function () { return btn.getAttribute('aria-expanded') === 'true'; };
+		btn.addEventListener('click', function () { setOpen(!isOpen()); });
+		scrim.addEventListener('click', function () { setOpen(false); });
+		document.addEventListener('keydown', function (e) {
+			// 닫고 나서 포커스를 버튼으로 돌려준다(안 돌려주면 키보드 사용자가 자리를 잃는다)
+			if (e.key === 'Escape' && isOpen()) { setOpen(false); btn.focus(); }
+		});
+		// 메뉴를 연 채 화면을 가로로 돌려 700px을 넘으면 버튼이 사라지므로, 잠금이 남지 않게 닫는다
+		window.matchMedia('(min-width: 701px)').addEventListener('change', function (e) {
+			if (e.matches && isOpen()) setOpen(false);
+		});
+	}
 
 	/*
 	 * 폰 메뉴(드롭다운 카드). 로그인 상태 600px 이하에서는 관리 막대(46px)가 스크롤과 함께 사라져서,

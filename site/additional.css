@@ -1292,6 +1292,9 @@ body:has(.tp-fmt-black) { overflow-x: clip; }
 .page-id-1 .tp-util a[href="/about/"], .page-id-151 .tp-util a[href="/contact/"] { color: var(--tp-ink); font-weight: 700; }
 .tp-btn-report { display: inline-block; padding: 9px 16px; background: var(--tp-blue); color: #fff !important; font-size: 14px; font-weight: 700; }
 .tp-btn-report:hover { background: var(--tp-blue-dark); }
+/* Phone menu (12/6): the button, panel and scrim exist in the header markup on every width but only phones show them (see the 700px block).
+   On wider screens the two links sit in the top row instead */
+.tp-menu-btn, .tp-menu-panel, .tp-menu-scrim { display: none; }
 .tp-cats { display: flex; gap: 26px; padding-top: 22px; padding-bottom: 18px; font-size: 16px; font-weight: 700; color: #6b6b6b; }
 .tp-cats a:hover, .tp-cats a[aria-current] { color: var(--tp-ink); }
 .wp-site-blocks > footer.wp-block-template-part:has(> .tp-ftr) { margin-block-start: 0 !important; }
@@ -1333,11 +1336,40 @@ body:has(.tp-fmt-black) { overflow-x: clip; }
 /* Phones: links beside the report button move to the footer (no menu button) */
 @media (max-width: 700px) {
   .tp-wrap { padding: 0 16px; }
-  .tp-hdr-top { padding-top: 16px; }
+  .tp-hdr-top { padding-top: 10px; } /* was 16px: the 44px menu button makes the row taller, so the top gap shrinks to keep the header about the same height */
   .tp-logo { font-size: 21px; gap: 8px; }
   .tp-logo img { width: 26px; height: 26px; }
   .tp-util { gap: 14px; }
   .tp-util .tp-u-link { display: none; }
+  /* Menu button: 44px is the touch minimum. The icon is 22px wide, so -11px on the right keeps its edge on the report button's right line */
+  .tp-hdr .tp-menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 0; margin: 0 -11px 0 -4px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--tp-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tp-hdr .tp-menu-btn:focus-visible { outline: 2px solid var(--tp-blue); outline-offset: -4px; }
+  .tp-menu-ico { position: relative; width: 22px; height: 16px; }
+  /* Three drawn bars (not a font glyph, which differs per device) so they can rotate into an X */
+  .tp-menu-ico i { position: absolute; left: 0; width: 100%; height: 2px; background: currentColor; border-radius: 1px; transition: transform .22s ease, opacity .15s ease, top .22s ease; }
+  .tp-menu-ico i:nth-child(1) { top: 0; }
+  .tp-menu-ico i:nth-child(2) { top: 7px; }
+  .tp-menu-ico i:nth-child(3) { top: 14px; }
+  .tp-menu-btn[aria-expanded="true"] .tp-menu-ico i:nth-child(1) { top: 7px; transform: rotate(45deg); }
+  .tp-menu-btn[aria-expanded="true"] .tp-menu-ico i:nth-child(2) { opacity: 0; }
+  .tp-menu-btn[aria-expanded="true"] .tp-menu-ico i:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+  /* The panel hangs from the header's bottom edge (top: 100%), so it follows any header height.
+     The two rows get a white background and z-index 1 so the dimming scrim (z-index 0) only covers the page below the header */
+  .tp-hdr { position: relative; }
+  .tp-hdr-top, .tp-cats { position: relative; z-index: 1; background: #fff; }
+  /* visibility instead of display:none keeps the fade working while still taking the closed panel out of tab order and screen readers */
+  .tp-menu-panel { display: block; position: absolute; left: 0; right: 0; top: 100%; z-index: 2; background: #fff; border-bottom: 1px solid var(--tp-line); box-shadow: 0 14px 24px rgba(0, 0, 0, 0.08); visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
+  .tp-menu-panel.is-open { visibility: visible; opacity: 1; transform: none; transition: opacity .18s ease, transform .18s ease; }
+  .tp-menu-panel nav { padding: 4px 16px 10px; }
+  .tp-menu-panel .tp-m-link { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; border-bottom: 1px solid var(--tp-line); }
+  .tp-menu-panel .tp-m-link:last-child { border-bottom: 0; }
+  .tp-menu-panel .tp-m-link::after { content: "\2192"; color: var(--tp-mute); font-size: 18px; font-weight: 400; }
+  /* The scrim is fixed to the viewport so a tap anywhere outside the panel closes the menu. It is never inside a transformed ancestor:
+     the header only has a transform while hidden, and a hidden header cannot open the menu */
+  .tp-menu-scrim { display: block; position: fixed; inset: 0; z-index: 0; background: rgba(0, 0, 0, 0.28); visibility: hidden; opacity: 0; transition: opacity .18s ease, visibility 0s linear .18s; }
+  .tp-menu-scrim.is-open { visibility: visible; opacity: 1; transition: opacity .18s ease; }
+  /* Page scroll lock while the menu is open, so the page cannot move under the panel */
+  html.tp-menu-lock { overflow: hidden; }
   .tp-btn-report { padding: 7px 12px; font-size: 13px; }
   .tp-cats { gap: 20px; padding-top: 14px; padding-bottom: 12px; font-size: 15px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
   .tp-cats::-webkit-scrollbar { display: none; }
