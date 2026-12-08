@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: TP Naver Verification
- * Description: 네이버 서치어드바이저 사이트 소유확인용 메타 태그와 운영 주체(연관 채널·협업 문의 창구) 마크업을 <head>에 넣고, 홈의 WebSite 구조화 데이터에 영문 이름(alternateName)을 더한다. 홈의 헤더 로고를 H1 제목으로 만든다.
- * Version: 1.5.0
+ * Description: 네이버 서치어드바이저 사이트 소유확인용 메타 태그와 운영 주체(연관 채널·협업 문의 창구) 마크업을 <head>에 넣고, 홈의 WebSite 구조화 데이터에 영문 이름(alternateName)을 더한다. 홈의 헤더 로고를 H1 제목으로 만들고, 카테고리 목록의 머리글을 그 카테고리 이름의 H1으로 바꾼다.
+ * Version: 1.6.0
  * Author: Trendportal
  */
 
@@ -159,3 +159,31 @@ function tp_home_logo_h1( $html, $block ) {
 	return null === $out ? $html : $out; // 정규식 오류면 헤더를 그대로 둔다
 }
 add_filter( 'render_block_core/template-part', 'tp_home_logo_h1', 10, 2 );
+
+/*
+ * 카테고리 목록의 H1 (1.6.0, 2026-12-09)
+ *
+ * 카테고리 목록(브랜드·트렌드·인터뷰 등)은 H1이 없었고, 머리글이 어느 카테고리에서나 "뉴스"였다.
+ * 머리글은 목록 공용 템플릿 파트(tp-list-top)에 글자로 박혀 있어서, 템플릿은 두고
+ * 카테고리 목록에서만 "그 카테고리 이름의 H1"으로 바꿔 내보낸다. 검색 결과 등 다른 목록은 그대로다.
+ * 클래스를 그대로 옮기면 모양이 H2 때와 같다(2026-12-09 브라우저에서 계산된 스타일 비교).
+ */
+function tp_category_heading_h1( $html, $block ) {
+	if ( ! is_category() || 'tp-list-top' !== ( $block['attrs']['slug'] ?? '' ) ) {
+		return $html;
+	}
+	$name = single_cat_title( '', false );
+	if ( ! $name ) {
+		return $html;
+	}
+	$out = preg_replace_callback(
+		'#<h2( class="wp-block-heading[^"]*")>.*?</h2>#s',
+		function ( $m ) use ( $name ) {
+			return '<h1' . $m[1] . '>' . esc_html( $name ) . '</h1>';
+		},
+		$html,
+		1
+	);
+	return null === $out ? $html : $out; // 정규식 오류면 머리글을 그대로 둔다
+}
+add_filter( 'render_block_core/template-part', 'tp_category_heading_h1', 10, 2 );
