@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: TP Meta Description
- * Description: 사람이 쓴 설명(SEO 설명·요약)이 없는 글의 검색 설명과 공유 미리보기 설명을, 라벨·프로필 카드·출처 줄·공지를 뺀 본문으로 만든다. 공유 이미지가 사이트 아이콘으로 대신 들어가는 곳에는 1200×630 공유 이미지를 넣는다. 공유 이미지 대체 텍스트가 비어 있으면 제목으로 채운다.
- * Version: 1.4.0
+ * Description: 주간 총정리의 검색 제목에서 "26.12 1주차"를 "2026년 12월 1주차"로 풀어 쓴다. 사람이 쓴 설명(SEO 설명·요약)이 없는 글의 검색 설명과 공유 미리보기 설명을, 라벨·프로필 카드·출처 줄·공지를 뺀 본문으로 만든다. 공유 이미지가 사이트 아이콘으로 대신 들어가는 곳에는 1200×630 공유 이미지를 넣는다. 공유 이미지 대체 텍스트가 비어 있으면 제목으로 채운다.
+ * Version: 1.5.0
  * Author: Trendportal
  */
 
@@ -206,3 +206,31 @@ function tp_md_share_image_alt( $tags ) {
 	return $tags;
 }
 add_filter( 'jetpack_open_graph_tags', 'tp_md_share_image_alt', 110 );
+
+/*
+ * 주간 총정리의 검색 제목 (1.5.0, 2026-12-09)
+ *
+ * 글 제목의 "(26.12 1주차)"는 사람에게는 익숙하지만, 검색엔진·AI는 26이 연도인지 알기 어렵고
+ * "2026년 12월 마케팅 이슈" 같은 질문과 글자가 맞지 않는다.
+ * <title>(검색 결과·브라우저 탭)에서만 풀어 쓴다. 화면의 제목, 목록, 카톡 미리보기(og:title),
+ * 뉴스레터가 읽는 글 제목은 그대로다. 사람이 SEO 제목 칸을 직접 쓴 글은 그 값이 이긴다
+ * (Jetpack이 이 필터보다 먼저 제목을 정한다).
+ */
+function tp_md_expand_week_label( $title ) {
+	$out = preg_replace_callback(
+		'/\((\d{2})\.(\d{1,2})\s+(\d)주차\)/u',
+		function ( $m ) {
+			return sprintf( '(20%s년 %d월 %d주차)', $m[1], (int) $m[2], (int) $m[3] );
+		},
+		$title
+	);
+	return null === $out ? $title : $out; // 정규식 오류면 제목을 그대로 둔다
+}
+
+function tp_md_week_document_title( $parts ) {
+	if ( is_singular( 'post' ) && isset( $parts['title'] ) ) {
+		$parts['title'] = tp_md_expand_week_label( $parts['title'] );
+	}
+	return $parts;
+}
+add_filter( 'document_title_parts', 'tp_md_week_document_title' );
