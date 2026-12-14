@@ -1,6 +1,6 @@
 # Trend Portal Newsletter
 
-A website and weekly newsletter for Trend Portal (트렌드포털), an Instagram trend magazine with about 70,000 followers. Built for the magazine's two-person editorial team, so they can reach readers outside Instagram and keep a subscriber list of their own.
+A website and weekly newsletter for Trend Portal (트렌드포털), an Instagram trend magazine with about 75,000 followers. Built for the magazine's two-person editorial team, so they can reach readers outside Instagram and keep a subscriber list of their own.
 
 **Live site:** <https://trendportal.kr>
 
