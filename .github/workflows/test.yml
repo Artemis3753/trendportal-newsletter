@@ -24,5 +24,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - run: php -v
       - name: Syntax check
         run: find plugins -name '*.php' -print0 | xargs -0 -n1 php -l
+      # Composer 없이 직접 만든 실행기를 쓴다
+      - run: php tests/php/run.php
