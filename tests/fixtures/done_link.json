@@ -1,0 +1,7 @@
+{
+  "comment": "Shared vector for transis.py done_link() and Code.gs sign_(). Fake values only. Recompute: printf 'done:7' | openssl dgst -sha256 -hmac 'test-token-not-real'",
+  "url": "https://example.invalid/exec",
+  "token": "test-token-not-real",
+  "no": 7,
+  "sig": "caa1501b8fcde4ef4ff267591ac91625e4bee6552cc0adb74ab2b332de38bd87"
+}
