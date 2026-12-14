@@ -4,6 +4,8 @@ A website and weekly newsletter for Trend Portal (트렌드포털), an Instagram
 
 **Live site:** <https://trendportal.kr>
 
+**As of December 14, 2026:** 61 published posts, about 1,500 views a week, 120 newsletter subscribers, and a newsletter every Friday since October 23 with no missed week.
+
 ## Overview
 
 The editors publish card news (a set of image cards) on Instagram every day. This project takes the same material to the web and to email:
@@ -165,7 +167,7 @@ The account the card-news routine writes to the site with has administrator righ
 
 ## Status
 
-- 🟢 **Site** — live since September 2026. 61 published posts as of December 14, 2026.
+- 🟢 **Site** — live since September 2026.
 - 🟢 **Newsletter** — weekly, on Fridays, since October 23, 2026.
 - 🟢 **Subscriber lock** — checks the reader's email against the Stibee subscriber list.
 - 🟡 **Not covered** — there are no automated tests or CI. The plugins are checked by hand on a phone and desktop. See [Known gaps](#known-gaps).
