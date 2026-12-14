@@ -1,0 +1,41 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # 표준 라이브러리만 써서 설치 단계가 없다
+      - run: python -m unittest discover -s tests/python -v
+
+  php:
+    # ubuntu-24.04에 PHP 8.3이 들어 있어 따로 설치하지 않는다
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: php -v
+      - name: Syntax check
+        run: find plugins -name '*.php' -print0 | xargs -0 -n1 php -l
+      # Composer 없이 직접 만든 실행기를 쓴다
+      - run: php tests/php/run.php
+
+  node:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # Node 내장 테스트 실행기라 npm install이 없다
+      - run: node --test "tests/js/*.test.js"

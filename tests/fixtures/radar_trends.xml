@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:ht="https://trends.google.com/trending/rss">
+<channel>
+  <item>
+    <title>가짜 검색어</title>
+    <ht:approx_traffic>500+</ht:approx_traffic>
+    <pubDate>Mon, 12 Oct 2026 01:00:00 +0000</pubDate>
+    <ht:picture>https://example.com/t.jpg</ht:picture>
+    <ht:news_item><ht:news_item_title>첫 기사</ht:news_item_title><ht:news_item_url>https://example.com/n1</ht:news_item_url></ht:news_item>
+    <ht:news_item><ht:news_item_title>둘째 기사</ht:news_item_title><ht:news_item_url>https://example.com/n2</ht:news_item_url></ht:news_item>
+  </item>
+  <item>
+    <title>기사 없는 검색어</title>
+  </item>
+</channel>
+</rss>
