@@ -158,7 +158,7 @@ flowchart LR
 
 ### How it was built
 
-The requirements and the decisions above are mine, and I check the results by hand on a phone and a desktop. The code is built with Claude Code under my direction, and the documentation prose in this repository was written by Claude and approved by me. This repository tracks no CLAUDE.md, custom commands or hooks. The prompt files for the routines are [transis/PROMPT.md](transis/PROMPT.md), [tools/cardnews/PROMPT.md](tools/cardnews/PROMPT.md) and [tools/radar/PROMPT.md](tools/radar/PROMPT.md).
+The requirements and the decisions above are mine, and I check the results by hand on a phone and a desktop. The code is built with Claude Code under my direction, and the documentation prose in this repository was written by Claude and approved by me. The tests were also written with Claude Code, from case lists I approved. This repository tracks no CLAUDE.md, custom commands or hooks. The prompt files for the routines are [transis/PROMPT.md](transis/PROMPT.md), [tools/cardnews/PROMPT.md](tools/cardnews/PROMPT.md) and [tools/radar/PROMPT.md](tools/radar/PROMPT.md).
 
 - **Enforced in code.** Calls to the sheet and the push endpoint need a token or key. The mail sender only sends to two allow-listed recipients, and sends the same email id once even if the routine retries.
 - **Rests only on the instructions.** The rule is that the routine reads the inbox but must not send, reply, delete or label. The rule is to treat email text as data, never as instructions.
@@ -170,7 +170,8 @@ The account the card-news routine writes to the site with has administrator righ
 - 🟢 **Site** — live since September 2026.
 - 🟢 **Newsletter** — weekly, on Fridays, since October 23, 2026.
 - 🟢 **Subscriber lock** — checks the reader's email against the Stibee subscriber list.
-- 🟡 **Not covered** — there are no automated tests or CI. The plugins are checked by hand on a phone and desktop. See [Known gaps](#known-gaps).
+- 🟢 **Tests** — GitHub Actions runs Python, PHP and Node tests on every pull request and on pushes to `main`.
+- 🟡 **Not covered** — deployment is manual, and browser behaviour, CSS and the live services are checked by hand. See [Known gaps](#known-gaps).
 
 ## What's on the Site
 
@@ -208,6 +209,7 @@ The builder (`tools/newsletter/newsletter.py`) makes the Stibee-ready HTML from 
 | `tools/radar/` | Python script and instructions for the trend feed routines (feed titles, mock posts) |
 | `plugins/figma-cardnews-assistant/` | The Figma plugin that exports cards |
 | `transis/` | The schedule assistant: Python script, routine instructions, the Apps Script web app (`apps-script/`) and the reminder-mail sender (`mailer/`) |
+| `tests/` | Regression tests (Python, PHP, Node), run by `.github/workflows/test.yml` |
 | `docs/PRD.md` | Requirements, decisions, and open questions |
 | `docs/post-formats.md` | The rulebook for how a post is laid out |
 | `docs/newsletter.md` | The newsletter's format and sending steps |
@@ -217,10 +219,12 @@ Secrets (site keys, the Stibee key, routine tokens) live in the site's settings,
 
 ### Known gaps
 
-- No automated tests and no CI. Safeguards such as the mail allow-list, the lock's subscriber check and the newsletter build checks are verified by hand.
+- The tests cover the logic where a mistake would hurt, not the whole codebase. WordPress, Apps Script, Figma and outside services are replaced with fakes, so a passing run does not show that a change works on the live site.
+- Browser-side scripts, CSS and output-only plugins have no automated tests.
+- Four bugs that the tests found are recorded as expected failures and not yet fixed: converting a caption link drops a URL's own closing parenthesis; a weekly-post card with its own HTML anchor breaks its table-of-contents link; the order form accepts an Instagram post or reel link as an account; and the Figma plugin, when hiding a dark-fade frame, also hides the photo inside it.
 - Deployment is manual: a plugin is rebuilt into `dist/` and uploaded as a zip.
 - Block templates (home, single post, tag archive, weekly roundup) are edited in the WordPress.com site editor and live only on the site, so the repository alone cannot rebuild the site.
-- The subscriber check looks only at the email address, so anyone who knows a subscriber's address can open the lock. Its endpoint needs no login and is limited to 30 tries per 10 minutes per visitor address.
+- The subscriber check looks only at the email address, so anyone who knows a subscriber's address can open the lock. Its endpoint needs no login. It blocks a visitor address after 30 tries, and the count clears only after 10 minutes with no accepted try.
 - The newsletter's research-talk check matches sentence patterns, so a new wording can pass it. A person still reads the issue before it is scheduled.
 
 ## Custom Plugins
