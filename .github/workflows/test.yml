@@ -29,3 +29,13 @@ jobs:
         run: find plugins -name '*.php' -print0 | xargs -0 -n1 php -l
       # Composer 없이 직접 만든 실행기를 쓴다
       - run: php tests/php/run.php
+
+  node:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # Node 내장 테스트 실행기라 npm install이 없다
+      - run: node --test "tests/js/*.test.js"
