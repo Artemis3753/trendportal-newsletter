@@ -6,6 +6,20 @@ A website and weekly newsletter for Trend Portal (트렌드포털), an Instagram
 
 **As of December 17, 2026:** 61 published posts, 1,911 site views in October and 1,420 in November (Jetpack Stats), and a weekly newsletter since October 23.
 
+**Contents**
+
+- [Overview](#overview)
+- [The site at a glance](#the-site-at-a-glance)
+- [Automation with Claude Code](#automation-with-claude-code)
+- [How it was built](#how-it-was-built)
+- [Status](#status)
+- [What's on the Site](#whats-on-the-site)
+- [Newsletter](#newsletter)
+- [SEO, GEO and AEO](#seo-geo-and-aeo)
+- [Repository Layout](#repository-layout)
+- [Custom Plugins](#custom-plugins)
+- [Tech Stack](#tech-stack)
+
 ## Overview
 
 The editors publish card news (a set of image cards) on Instagram every day. This project takes the same material to the web and to email:
@@ -74,7 +88,7 @@ The reasoning, the alternatives and the numbers are in [`docs/PRD.md`](docs/PRD.
 - **The lock hides text on screen; it does not remove it from the page.** Serving a different page to each reader risks the WordPress.com cache showing a subscriber's page to everyone. The goal is sign-ups, not paid content, so we accepted that "view source" shows the text. Whether an email is on the list is checked on the server against Stibee's subscriber API (cached briefly). If the check fails, the lock opens instead of locking readers out.
 - **Many small plugins, each with one job.** Switching one off restores the old behavior, which is the cheapest rollback available on a hosted site.
 
-### Automation with Claude Code
+## Automation with Claude Code
 
 The editors are not developers, so the tools run from the WordPress admin screen and from Claude Code routines in the cloud. Two Figma plugins cover the design side.
 
@@ -156,7 +170,7 @@ flowchart LR
 
 ![The spellcheck assistant panel in Figma showing a list of suggested corrections.](docs/img/figma/spellcheck-assistant.jpg)
 
-### How it was built
+## How it was built
 
 The requirements and the decisions above are mine, and I check the results by hand on a phone and a desktop. The code is built with Claude Code under my direction, and the documentation prose in this repository was written by Claude and approved by me. The tests were also written with Claude Code, from case lists I approved. This repository tracks no CLAUDE.md, custom commands or hooks. The prompt files for the routines are [transis/PROMPT.md](transis/PROMPT.md), [tools/cardnews/PROMPT.md](tools/cardnews/PROMPT.md) and [tools/radar/PROMPT.md](tools/radar/PROMPT.md).
 
@@ -197,6 +211,17 @@ Weekly, on Fridays. Each issue is a longer take on that week's roundup. The help
 
 The builder (`tools/newsletter/newsletter.py`) makes the Stibee-ready HTML from the same order folder as the site's weekly post. It writes the styles inline and sets the Pretendard font on every text tag, because Stibee's editor and mail apps drop inherited styles. `build` stops if a text tag has no font set, or if the mail's text talks about its own research (for example "we could not confirm this from the sources we collected") or cites the cards themselves as a source. The second check is a pattern match and does not catch every wording. An issue can also feature the reader reports chosen that week.
 
+## SEO, GEO and AEO
+
+The site is set up to be found by search engines (SEO), to be readable by AI search such as ChatGPT, Claude and Perplexity (GEO), and to say clearly who publishes it (AEO). What is built and what it has achieved are kept apart below, because the first is done and the second has mostly not shown up yet.
+
+- **Built.** A `robots.txt` that lets AI search bots in and keeps training bots out (TP Robots). Organization data on every page, and an H1 on the home page and category lists (TP Naver Verification). Search titles and descriptions made from the post body (TP Meta Description). Canonical URLs, sitemaps and IndexNow. Registered with Google, Naver and Bing.
+- **Measured.** By hand, when the owner asks, and run by Claude Code: a five-step check of the live site (CSS, post formats, site health, SEO tags and sitemap, then search data from Search Console and Jetpack Stats). It has run four times, from November 24 to December 17, plus a one-off crawl of 100 pages on December 15. There is also a fixed four-question test in ChatGPT, Gemini and Claude.
+- **What the checks found.** PerplexityBot twice requested the report board about a thousand times in minutes, which led to a narrower `robots.txt` rule. Search Console listed 580 pages as discovered but not indexed: 564 were attachment addresses and 16 were real posts, which were then submitted for indexing.
+- **What has not worked yet.** Google clicks fell from 205 to 71 between two 28-day periods, starting on November 25. A Google core update is the likeliest cause, but only the timing supports that. In the November 27 baseline test, Trend Portal appeared in none of the three AI services for questions about the field. The re-run is not done. In the last 7 days chatgpt.com sent 6 visits, the first AI referral in five weeks of checking.
+
+The code references, decisions and dated numbers are in [docs/seo-geo-aeo.md](docs/seo-geo-aeo.md).
+
 ## Repository Layout
 
 | Path | Contents |
@@ -213,6 +238,7 @@ The builder (`tools/newsletter/newsletter.py`) makes the Stibee-ready HTML from 
 | `docs/PRD.md` | Requirements, decisions, and open questions |
 | `docs/post-formats.md` | The rulebook for how a post is laid out |
 | `docs/newsletter.md` | The newsletter's format and sending steps |
+| `docs/seo-geo-aeo.md` | What is built for search and AI search, how it is measured, and the results so far, with `file:line` references |
 | `docs/TRANSIS.md` | How the Transis automation is built, with `file:line` references |
 
 Secrets (site keys, the Stibee key, routine tokens) live in the site's settings, never in this repository.
