@@ -4,7 +4,7 @@ A website and weekly newsletter for Trend Portal (트렌드포털), an Instagram
 
 **Live site:** <https://trendportal.kr>
 
-**As of December 14, 2026:** 61 published posts, about 1,500 views a week, 120 newsletter subscribers, and a newsletter every Friday since October 23 with no missed week.
+**As of December 17, 2026:** 61 published posts, 1,911 site views in October and 1,420 in November (Jetpack Stats), and a weekly newsletter since October 23.
 
 ## Overview
 
